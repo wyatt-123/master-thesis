@@ -1,0 +1,58 @@
+% !TEX root = ../main.tex
+\chapter{結果和討論}
+%\label{ch:evaluation}
+\section{預測分析（T+1h 至 T+6h）五種方法誤差比較}
+講解這邊會分別想是兩個場址的rmse跟maxerror的表格，然後分析一下它們的誤差表現，看看哪個模型表現最好，哪個物理整合路徑表現最好，還有它們在不同預測時間點的表現趨勢。
+\subsection{新竹竹北（Site1）預測分析}
+會顯示我的預測數據，然後分析我的預測結果，包含誤差表現、模型間的比較、物理整合路徑的比較等等。
+\subsection{嘉義朴子（Site2）預測分析}
+會顯示我的預測數據，然後分析我的預測結果，包含誤差表現、模型間的比較、物理整合路徑的比較等等。
+\subsection{三種物理整合路徑的跨站點一致性}
+分析兩個站點的預測結果，看看它們在誤差表現上有什麼異同，並討論可能的原因。
+
+\section{討論}
+根據上述實驗結果，本節從四個面向進行深入討論：預測誤差的時間累積特性、三種物理整合路徑的優缺點、站點環境差異對預測效能的影響，以及本研究對漁業實務應用的意義。
+
+\subsection{預測誤差隨時間步增加的趨勢}
+分析四種模型（Pure LSTM、PANN、PINN、PERL）在 T+1h 至 T+6h 的誤差累積趨勢，討論隨預測時域延長誤差如何變化，以及哪個模型在長預測時間下最穩定、最不容易發散。
+
+\subsection{三種物理整合路徑的優缺點比較}
+比較輸入整合（PANN）、損失函數整合（PINN）、輸出殘差整合（PERL）三條路徑各自的優勢與局限，討論在什麼情境下，哪條路徑表現較佳，以及三種路徑對物理知識的利用方式有何本質差異。
+
+\subsection{物理溫度模擬品質的影響}
+說明物理溫度在我的模型中扮演的重要性，分析物理溫度模擬品質對預測效能的影響，以及在兩個站點的差異。
+
+\subsection{站點環境差異與物理模型的限制}
+ENFIM 以一維大氣–水體能量守恆為基礎，熱通量僅考慮大氣界面（太陽輻射、天空長波輻射、蒸發、對流、水體背向輻射），未納入底部地表的熱傳導。然而兩站點的環境條件存在明顯差異：新竹竹北（Site1）水深固定、環境相對封閉；嘉義朴子（Site2）水位隨人工操作變化，且水體更大，所以地面傳導貢獻可能更顯著。這種一維假設與實際熱傳遞機制之間的落差，在一定程度上解釋了兩站點物理模型準確度的差異，也直接影響以物理預測為輔助輸入的混合模型之表現。
+
+\subsection{對漁業的實際應用意義}
+提前 1 至 6 小時預測魚塭水溫，可協助漁夫在寒潮來臨前提早採取保溫措施（如加熱設備啟動、調整換水頻率），降低魚隻因水溫驟降造成的死亡風險。討論預測結果的實際可用性。
+%In this section, 整理效能評估.
+
+%下面是subfigure的範例 (其實我個人不常用這個語法, 我都直接在繪圖工具上把圖片整合在一起 XD)
+
+%\begin{figure}
+    % \centering
+    % \begin{subfigure}[]{0.3\textwidth}
+        % \centering
+        % \includegraphics[width=\textwidth]{img/fig1.png}
+        % \caption{figure 1}
+        % \label{fig:11111}
+    % \end{subfigure}
+    % \hfill
+    % \begin{subfigure}[]{0.3\textwidth}
+     %    \centering
+      %   \includegraphics[width=\textwidth]{img/fig2.png}
+       %  \caption{figure 2}
+        % \label{fig:22222}
+     %\end{subfigure}
+     %\hfill
+     %\begin{subfigure}[]{0.3\textwidth}
+      %   \centering
+       %  \includegraphics[width=\textwidth]{img/fig3.png}
+        % \caption{figure 3}
+        % \label{fig:33333}
+     %\end{subfigure}
+      %  \caption{Three simple graphs}
+      %  \label{fig:three graphs}
+%\end{figure}

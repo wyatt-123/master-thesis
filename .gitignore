@@ -1,0 +1,12 @@
+*.aux
+*.log
+*.toc
+*.lof
+*.lot
+*.synctex.gz
+*.out
+*.fls
+*.fdb_latexmk
+*.blg
+*.bbl
+missfont.log

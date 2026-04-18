@@ -1,0 +1,230 @@
+\chapter{研究方法}
+\section{ENFIM $q_{\text{net}}$}
+
+先介紹魚塭水溫模型（Energy balance-based FIshpond Model, ENFIM），用 Runge-Kutta 數值積分法推算下一時刻之水溫。模型的淨熱通量由五個分量組成：
+
+\[
+q_{\text{net}} = q_{\text{solar}} + q_{\text{sky}} - q_{\text{evap}} - q_{\text{conv}} - q_{\text{back}}
+\]
+
+講解每個分量大概是什麼，單位是什麼 $\mathrm{J\,m^{-2}\,h^{-1}}$。
+
+\subsection{太陽短波輻射 $q_{\text{solar}}$}
+
+講解物理意義，並介紹其計算公式：
+
+\[
+q_{\text{solar}} = \mathrm{Solar} \times 3600
+\]
+
+講解最後單位為 $\mathrm{J\,m^{-2}\,h^{-1}}$ 的原因（原始觀測為 $\mathrm{W\,m^{-2}}$，乘以 3600 秒換算為每小時的能量通量）。
+
+\subsection{水體背向輻射 $q_{\text{back}}$}
+
+講解物理意義，並介紹其計算公式：
+
+\[
+q_{\text{back}} = 0.96 \cdot \sigma \cdot (T_w + 273.15)^4 \times 3600
+\]
+
+每個符號的意義是什麼，$\sigma$ 是史蒂芬-玻爾茲曼常數，$T_w$ 是水溫（$^{\circ}$C），乘以 3600 秒換算為每小時的能量通量。
+
+\subsection{天空長波輻射 $q_{\text{sky}}$}
+
+講解物理意義，並介紹其計算公式：。介紹三種不同的計算方法（S1、S2、S3）：
+
+\textbf{S1：}
+
+\[
+\varepsilon_f = 0.398 \times 10^{-5} \cdot (T_a + 273.15)^{2.148}
+\]
+\[
+q_{\text{sky}}^{(\text{S1})} = 0.97 \cdot \varepsilon_f \cdot \sigma \cdot (T_a + 273.15)^4 \times 3600
+\]
+
+其中 $T_a$（$^{\circ}$C）為氣溫，$\varepsilon_f$ 為估算之大氣發射率。
+
+\textbf{S2：}
+
+\[
+e_a = \mathrm{RH} \cdot 4.596 \cdot \exp\!\left(\frac{17.27\, T_a}{237.3 + T_a}\right)
+\]
+\[
+q_{\text{sky}}^{(\text{S2})} = 0.0049 \cdot (T_a + 273.15)^4 \cdot \left(0.6 + 0.031\sqrt{e_a}\right) \cdot \frac{1 - 0.03}{24}
+\]
+
+其中 $e_a$（mmHg）為大氣實際水氣壓，$\mathrm{RH}$ 為相對濕度（以小數表示，範圍 0 至 1）。
+
+\textbf{S3：}
+
+\[
+T_{\text{dew}} = \frac{1}{\dfrac{1}{T_a + 273.15} - 0.0001846 \cdot \ln(\mathrm{RH})} - 273.15
+\]
+\[
+\varepsilon_{\text{sky}} = \frac{1}{1.2488219 - 0.0060896701\, T_{\text{dew}} + 0.000048502935\, T_{\text{dew}}^2}
+\]
+\[
+q_{\text{sky}}^{(\text{S3})} = \varepsilon_{\text{sky}} \cdot \sigma \cdot (T_a + 273.15)^4 \times 3600
+\]
+
+其中 $T_{\text{dew}}$（$^{\circ}$C）為由氣溫與相對濕度推算之露點溫度，$\varepsilon_{\text{sky}}$ 為對應之天空發射率。
+
+\subsection{蒸發熱通量 $q_{\text{evap}}$}
+
+講解物理意義，並介紹其計算公式：介紹三種不同的計算方法（E1、E2）。
+\[
+e_s = 4.596 \cdot \exp\!\left(\frac{17.27\, T_w}{237.3 + T_w}\right), \qquad
+e_a = \mathrm{RH} \cdot 4.596 \cdot \exp\!\left(\frac{17.27\, T_a}{237.3 + T_a}\right)
+\]
+
+\textbf{E1：}
+
+\[
+f(u_w) = 19.0 + 0.95\, u_w^2
+\]
+\[
+q_{\text{evap}}^{(\text{E1})} = f(u_w) \cdot (e_s - e_a) \times 3600
+\]
+
+其中 $u_w$（$\mathrm{m\,s^{-1}}$）為風速，$f(u_w)$ 為風速修正係數。
+
+\textbf{E2：}
+
+\[
+q_{\text{evap}}^{(\text{E2})} = N \cdot u_{\text{kmh}} \cdot (e_s - e_a) \times 1000
+\]
+
+其中 $N = 5.0593\ \mathrm{kJ\,m^{-2}\,km^{-1}\,mmHg^{-1}}$ 為質量傳輸係數，$u_{\text{kmh}} = u_w \times 3.6$（$\mathrm{km\,h^{-1}}$）為換算後之風速，乘以 1000 將單位由 kJ 換算為 J。
+
+\subsection{對流熱通量 $q_{\text{conv}}$}
+
+講解物理意義，並介紹其計算公式：介紹三種不同的計算方法（C1、C2、C3）：
+
+\textbf{C1：}
+
+\[
+q_{\text{conv}}^{(\text{C1})} = 0.62 \cdot f(u_w) \cdot (T_w - T_a) \times 3600
+\]
+
+其中 $f(u_w) = 19.0 + 0.95\, u_w^2$ 與 E1 使用相同之風速修正係數，$(T_w - T_a)$ 為水氣溫差（$^{\circ}$C）。
+
+\textbf{C2：}
+
+\[
+q_{\text{conv}}^{(\text{C2})} = 0.0175 \cdot (T_w - T_a) \times 3600
+\]
+
+採用固定對流熱傳係數，形式簡單，不隨風速變化。
+
+\textbf{C3：}
+
+\[
+v_{\text{fts}} = u_w \times 3.2808
+\]
+\[
+h_{si} = (1.09 + 0.23\, v_{\text{fts}}) \times 6310.68
+\]
+\[
+q_{\text{conv}}^{(\text{C3})} = h_{si} \cdot (T_w - T_a)
+\]
+
+其中 $v_{\text{fts}}$（$\mathrm{ft\,s^{-1}}$）為換算後之風速，$h_{si}$（$\mathrm{J\,m^{-2}\,h^{-1}\,°C^{-1}}$）為隨風速線性增加之對流熱傳係數。
+
+\subsection{數值差分：Runge-Kutta 方法}
+
+水溫變化率由淨熱通量與水體熱容決定：
+
+\[
+\frac{dT_w}{dt} = \frac{q_{\text{net}}}{\rho \cdot H \cdot C_p}
+\]
+
+其中 $\rho = 998\ \mathrm{kg\,m^{-3}}$ 為水密度，$H$（m）為水深（新竹竹北站固定為 0.8 m；嘉義朴子站採用逐時觀測之水位 $H = \mathrm{Water\_Level\_m}$），$C_p = 4185\ \mathrm{J\,kg^{-1}\,°C^{-1}}$ 為水比熱。
+
+以四階 Runge-Kutta（RK4）法對上式進行逐時積分，推算下一小時水溫：
+
+\[
+k_1 = f(T_w^{(t)}),\quad
+k_2 = f\!\left(T_w^{(t)} + \tfrac{\Delta t}{2} k_1\right),\quad
+k_3 = f\!\left(T_w^{(t)} + \tfrac{\Delta t}{2} k_2\right),\quad
+k_4 = f\!\left(T_w^{(t)} + \Delta t\, k_3\right)
+\]
+\[
+T_w^{(t+1)} = T_w^{(t)} + \frac{\Delta t}{6}(k_1 + 2k_2 + 2k_3 + k_4)
+\]
+
+其中 $f(\cdot)$ 代表 $dT_w/dt$ 之計算函數，$\Delta t = 1\ \mathrm{h}$ 為時間步長。
+
+\subsection{熱通量公式組合評估與最佳組合選取}
+
+天空輻射（S）、蒸發（E）、對流（C）各有 3、2、3 種公式，共構成 $3 \times 2 \times 3 = 18$ 種組合，以編碼 SxEyCz 表示（x、y、z 分別為各分量之編號）。本研究以物理模型單獨預測之平均 RMSE 為評估指標，針對兩站點分別篩選最佳組合：
+
+\begin{itemize}
+    \item \textbf{新竹竹北（Site1）最佳：S3E2C3}（qsky3 + qevap2 + qcond3），AvgRMSE = 1.353$^{\circ}$C
+    \item \textbf{嘉義朴子（Site2）最佳：S2E1C1}（qsky2 + qevap1 + qcond1），AvgRMSE = 0.416$^{\circ}$C
+\end{itemize}
+
+\section{基準模型：純資料驅動 LSTM（Pure LSTM）}
+講解用lstm做多步預測的基本架構設計。
+
+
+\subsection{編碼器–解碼器架構}
+
+講解我的架構設計是採用編碼器–解碼器（Encoder-Decoder）架構，編碼器將過去 12 小時的氣象觀測序列編碼成固定長度的上下文向量，解碼器以該向量為初始狀態，逐步生成未來 1 至 6 小時的水溫預測。
+
+\subsection{滑動視窗輸入設計（LB = 12h，H = 1--6h）}
+
+講解用過去12小時訓練模型，預測未來1至6小時的水溫。每個訓練樣本由一段12小時的氣象特徵序列（lookback window）作為輸入，以及對應的未來1至6小時水溫序列作為目標。
+\subsection{輸入特徵選擇}
+
+講解我的輸入特徵包含：氣溫、相對濕度、風速、水位、太陽短波輻射
+
+\subsection{模型預測控制（MPC）概念}
+
+介紹 MPC 的基本概念
+
+\subsection{滾動域控制（Receding Horizon Control）}
+
+預測窗口隨時間滾動，每步均以最新觀測更新輸入，使模型能持續修正累積誤差。
+
+\subsection{模型預測控制在 LSTM 多步預測中的對應關係}
+
+lookback 視窗對應 MPC 的狀態觀測窗口，H = 6h 對應預測時域
+\section{路徑一：輸入層次整合（Input Integration)}
+
+核心概念：將物理知識以特徵形式放到模型輸入層，讓模型在學習過程中能直接參考物理模型的預測結果，而不改變損失函數或訓練目標。
+
+\subsection{代表方法：Physics-Augmented Neural Network（PANN）}
+
+先講pann跟lstm的關係只差在輸入特徵多了物理模型的預測值，然後介紹pann的輸入特徵是什麼，跟純資料驅動lstm的差異在哪裡。PANN 的輸入特徵包含：氣溫、相對濕度、風速、水位、太陽短波輻射，以及 ENFIM 單步物理預測 $T_{\text{phys}}$（$^{\circ}$C）。損失函數與 Pure LSTM 相同，均為預測值與觀測值之均方誤差（MSE）。
+\section{路徑二：損失函數整合（Loss Integration）}
+
+核心概念：在損失函數中加入物理殘差項，直接約束模型預測結果須符合物理方程。
+
+\subsection{代表方法：Physics-Informed Neural Network（PINN）}
+
+損失函數由資料損失與物理損失兩部分組成：
+
+\[
+\mathcal{L} = \mathcal{L}_{\text{data}} + \lambda \cdot \mathcal{L}_{\text{phys}}
+\]
+
+其中 $\mathcal{L}_{\text{data}} = \mathrm{MSE}(\hat{T}, T_{\text{obs}})$ 為預測值與觀測值的均方誤差，$\mathcal{L}_{\text{phys}}$ 為物理 ODE 殘差損失，衡量模型預測的水溫變化率與 ENFIM 計算之 $dT_w/dt$ 的差異，$\lambda = 0.5$ 為物理損失權重。
+
+\section{路徑三：輸出整合（Target/Output Integration)}
+
+核心概念：模型學習物理模型預測與實際觀測之間的殘差，將物理知識整合至訓練目標，而非輸入或損失函數。
+
+\subsection{代表方法：Physics-Enhanced Residual Learning（PERL）}
+
+先講我用t的溫度和t的時間迭代出t+1的物理預測，然後模型學習的目標是t+1的觀測值和物理預測的殘差。PERL 的訓練目標為觀測水溫與物理預測之間的殘差：
+\[
+\hat{T} = T_{\text{phys}} + \hat{R}
+\]
+
+其中 $\hat{R}$ 為模型輸出之殘差預測。
+%\label{ch:relatedwork}
+%通常第二段就是寫相關的參考文獻, 只有cite到的文章才會出現編號並且出現在最後面. 舉例來說, 如果在ref.bib裡放了10篇論文, 可是內文只有cite其中五篇, 編譯出來的結果就只會顯示這五篇. Ref有很多種風格寫法, 本篇論文是採用bibliographystyle\{IEEEtran\}, 
+%overleaf上有其他style語法, 可以參考: \\
+%https://www.overleaf.com/learn/latex/Bibtex\_bibliography\_styles
+
+%This is related work. The PID issue has been widely studied in the field of computer vision and IoT by using various devices. In the field of computer vision, camera is the most popular device. Face recognition technologies are surveyed in \cite{zhao2003face}. Reference \cite{parkhi2015deep} focuses on how to collect a very large training dataset and build a very deep CNN model for face recognition, but training process is extremely computationally expensive. A hybrid RFID and computer vision system for localization and tracking of RFID tags is proposed in \cite{goller2014fusing}. Reference \cite{isasi2010location} presents a solution which combines RFID with object tracking through cameras. Reference \cite{germa2010vision} presents a fusion system consisting of an RFID reader and a camera crew on a mobile robot platform to track people. These works \cite{goller2014fusing},\cite{isasi2010location},\cite{germa2010vision} fuse data from camera and RFID, but their accuracy highly depends on the density of RFID antennas. Thus, they are not suitable for longer range PID. Reference \cite{munaro2014fast} proposes a fast multi-people tracking algorithm for service robots through RGB-D camera. In \cite{spinello2011people}, people detection is realized by dense depth data, called Histogram of Oriented Depths (HOD). 

@@ -1,0 +1,40 @@
+\begin{center}
+    \large
+    
+    \begin{singlespace}
+        \textbf{\englishTitle{}} \\[0.5cm]
+    \end{singlespace}
+    
+    \begin{singlespace}
+        Student : \studentEnName{}  \hspace{1.0cm} 
+        % 兩個指導教授要寫 Advisors
+        \ifdefined\advisorCnNameB
+            Advisors: Dr.\, \advisorEnName \\
+            \hspace{6.6cm} Dr.\, \advisorEnNameB  \\
+        \else
+            Advisor: Dr.\, \advisorEnName \\
+        \fi
+    \end{singlespace}
+    
+    \vspace{0.5cm}
+    \begin{singlespace}
+        \NameofDepartmentInstituteEN\\
+        National Yang Ming Chiao Tung University\\[0.2cm]
+    \end{singlespace}
+    
+    \textbf{Abstract} \\[0.5cm]
+
+\end{center}
+
+\normalsize 
+  
+Recent advances in deep learning for time-series forecasting have progressed along two complementary directions aimed at improving predictive accuracy. The first focuses on architectural innovations---such as encoder--decoder structures, attention mechanisms, and Transformer-based models---that enhance the ability to capture complex temporal dependencies. The second emphasizes the development of modeling frameworks, including GANs, U-Nets, and GNNs, which define the training objectives, learning dynamics, and overall predictive or generative processes. Beyond these, a growing line of research integrates physical knowledge into machine-learning models to provide physically meaningful constraints that guide learning and improve generalization. This physics-informed direction has gained increasing attention because it often requires less architectural or framework redesign compared with the aforementioned approaches while still yielding substantial performance gains. The physics-based information can act as a guideline for data-driven models, helping them navigate the solution space toward physically plausible and more accurate predictions, particularly under limited data or changing environmental conditions.
+
+Using water temperature prediction in a fishpond as an example, we systematically investigate how physical knowledge ($T_\text{phys}$), simulated by a 1-D completely mixing heat budget model, can be embedded into a unified LSTM multi-step forecasting framework through three distinct physics-integration pathways, corresponding to modifications of inputs (input coupling), training objectives (loss coupling), and learning targets/output structures (target/output coupling). (1) Physics-augmented learning appends the physics-based baseline temperature $T_\text{phys}$ to meteorological drivers to form an augmented input $X_\text{aug} = [X_\text{met},\, T_\text{phys}]$, providing the network with an interpretable physical reference signal. (2) Physics-informed learning keeps the original inputs $X_\text{met}$ but augments the data-fitting loss with an energy-balance regularizer, $\mathcal{L} = \mathcal{L}_\text{data} + \lambda\mathcal{L}_\text{phys}$, discouraging physically implausible predictions. (3) Physics-enhanced learning (PERL) re-parameterizes the learning target as a residual correction $\Delta T = T_\text{obs} - T_\text{phys}$; the residual model outputs $\widehat{\Delta T}$ and the final forecast is obtained by $\hat{T} = T_\text{phys} + \widehat{\Delta T}$, explicitly separating a physics backbone from a data-driven correction.
+
+The proposed models are validated using observations from a shallow fishpond in Zhubei, Hsinchu, Taiwan (November 2023--April 2024), under cross-event evaluation (three cold-front events) and multi-step forecasting settings (1--6 hours ahead). A simplified 1-D heat-budget model is intentionally adopted to isolate the effects of different physics-integration strategies, ensuring that performance differences can be attributed to how physical information is integrated rather than to variations in physical model complexity. Results show that the physics-simulated temperature $T_\text{phys}$ achieves mean RMSE of 0.747\,\textdegree C and mean MAE of 0.591\,\textdegree C, while the physics-augmented approach (input coupling) yields mean RMSE of 1.262\,\textdegree C and mean MAE of 1.071\,\textdegree C. PERL (target/output coupling) achieves the lowest errors (mean RMSE: 0.427\,\textdegree C; mean MAE: 0.302\,\textdegree C), representing a 66.2\% RMSE reduction and 71.8\% MAE reduction compared to the physics-augmented approach. Overall, by separating input augmentation, loss regularization, and target/output re-parameterization as three distinct physics-integration pathways, this study clarifies their effects on multi-step fishpond temperature forecasting; among them, the physics-enhanced ``physics baseline + residual correction'' route provides the strongest combination of interpretability and predictive performance, supporting operational decisions such as hourly temperature management, heating/water-exchange actions, and thermal-risk early warning.
+
+\vspace{1cm}
+
+% 5-7 Keywords (English) 
+\textbf{Keywords: Physics-enhanced residual learning (PERL); physics-augmented learning; physics-informed learning; heat-budget model; multi-step forecasting; LSTM; water temperature prediction.}
